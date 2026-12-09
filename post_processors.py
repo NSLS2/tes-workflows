@@ -15,7 +15,11 @@ processor_map = {
 def dispatcher(run_uid, api_key=None, dry_run=False):
     logger = get_run_logger()
     run = get_run(run_uid, api_key=api_key)
-    for processor in run.start["prefect_post_processors"]:
+    post_processors = run.start.get("prefect_post_processors")
+    if not post_processors:
+        logger.info("No post processors found")
+        return
+    for processor in post_processors:
         logger.info(f"Start post-processor '{processor}'...")
         processor_map[processor](run, dry_run=dry_run)
         logger.info(f"Finish post-processor '{processor}'")
