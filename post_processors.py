@@ -17,7 +17,7 @@ def dispatcher(run_uid, api_key=None, dry_run=False):
     run = get_run(run_uid, api_key=api_key)
     post_processors = run.start.get("prefect_post_processors")
     if not post_processors:
-        logger.info("No post processors found")
+        logger.error("No post processors found")
         return
     for processor in post_processors:
         logger.info(f"Start post-processor '{processor}'...")
