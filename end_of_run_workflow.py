@@ -81,7 +81,11 @@ def log_completion(dry_run=False):
 @flow
 @slack
 def end_of_run_workflow(stop_doc, api_key=None, dry_run=False):
+    logger = get_run_logger()
     uid = stop_doc["run_start"]
-    data_validation(uid, api_key=api_key)
-    post_processors(uid, api_key=api_key, dry_run=dry_run)
+    if stop_doc.get("exit_status") == "success":
+        data_validation(uid, api_key=api_key)
+        post_processors(uid, api_key=api_key, dry_run=dry_run)
+    else:
+        logger.info("Not running validation or post processors because scan did not complete with 'success' status")
     log_completion(dry_run=dry_run)
